@@ -21,7 +21,6 @@ class ProductResource extends JsonResource
             'description' => $this->description,
             'price' => $this->price,
             'brand' => new BrandResource($this->whenLoaded('brand')),
-            'images' => ProductImageResource::collection($this->whenLoaded('images')),
         ];
     }
 

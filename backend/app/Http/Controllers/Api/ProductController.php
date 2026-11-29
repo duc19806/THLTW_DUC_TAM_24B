@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Resources\ProductResource;
+use App\Http\Requests\StoreProductRequeRequest;
 
 
 class ProductController extends Controller
@@ -23,7 +24,7 @@ class ProductController extends Controller
     public function show($id): ProductResource
     {
         $product = Product::active()
-            ->with(['category', 'brand', 'images'])
+            ->with(['category', 'brand'])
             ->findOrFail($id);
 
         return new ProductResource($product);
@@ -32,7 +33,7 @@ class ProductController extends Controller
     public function slug($slug): ProductResource
     {
         $product = Product::active()
-            ->with(['category', 'brand', 'images'])
+            ->with(['category', 'brand'])
             ->where('slug', $slug)
             ->firstOrFail();
 
