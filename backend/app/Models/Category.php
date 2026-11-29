@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['parent_id', 'name', 'slug', 'description', 'image', 'sort_order', 'status'])]
 class Category extends Model
 {
     // Ép kiểu dữ liệu khi đọc từ CSDL
@@ -38,5 +37,5 @@ class Category extends Model
     {
         $query->where('status', 1);
     }
-    
+
 }

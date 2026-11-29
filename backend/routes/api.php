@@ -10,3 +10,7 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('/categories', \App\Http\Controllers\Api\CategoryController::class);
 Route::get('/categories/slug/{slug}', [\App\Http\Controllers\Api\CategoryController::class, 'slug']);
 Route::get('/categories/{id}', [\App\Http\Controllers\Api\CategoryController::class, 'show']);
+
+Route::apiResource('/brands', \App\Http\Controllers\Api\BrandController::class);
+Route::get('/brands/slug/{slug}', [\App\Http\Controllers\Api\BrandController::class, 'slug']);
+Route::get('/brands/{id}', [\App\Http\Controllers\Api\BrandController::class, 'show']);
