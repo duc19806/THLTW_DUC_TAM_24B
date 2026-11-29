@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Product;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Resources\ProductResource;
+
+
+class ProductController extends Controller
+{
+    public function index(): AnonymousResourceCollection
+    {
+        $products = Product::active()
+            ->orderBy('sort_order')
+            ->get();
+
+        return ProductResource::collection($products);
+    }
+
+    public function show($id): ProductResource
+    {
+        $product = Product::active()
+            ->with(['category', 'brand', 'images'])
+            ->findOrFail($id);
+
+        return new ProductResource($product);
+    }
+
+    public function slug($slug): ProductResource
+    {
+        $product = Product::active()
+            ->with(['category', 'brand', 'images'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return new ProductResource($product);
+    }
+}

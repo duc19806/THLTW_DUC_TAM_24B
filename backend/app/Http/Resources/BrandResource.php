@@ -21,4 +21,5 @@ class BrandResource extends JsonResource
             'sort_order' => $this->sort_order,
         ];
     }
+    
 }

@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Brand extends Model
 {
-    // Ép kiểu dữ liệu khi đọc từ CSDL
     protected function casts(): array
     {
         return [
@@ -16,7 +15,6 @@ class Brand extends Model
         ];
     }
 
-    // Scope: Brand::active() -> lọc status = 1
     public function scopeActive(Builder $query): void
     {
         $query->where('status', 1);

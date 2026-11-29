@@ -14,3 +14,7 @@ Route::get('/categories/{id}', [\App\Http\Controllers\Api\CategoryController::cl
 Route::apiResource('/brands', \App\Http\Controllers\Api\BrandController::class);
 Route::get('/brands/slug/{slug}', [\App\Http\Controllers\Api\BrandController::class, 'slug']);
 Route::get('/brands/{id}', [\App\Http\Controllers\Api\BrandController::class, 'show']);
+
+Route::apiResource('/products', \App\Http\Controllers\Api\ProductController::class);
+Route::get('/products/slug/{slug}', [\App\Http\Controllers\Api\ProductController::class, 'slug']);
+Route::get('/products/{id}', [\App\Http\Controllers\Api\ProductController::class, 'show']);

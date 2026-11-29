@@ -13,7 +13,6 @@ class CategoryResource extends JsonResource
             'id'       => $this->id,
             'name'     => $this->name,
             'slug'     => $this->slug,
-            // chỉ xuất hiện khi controller đã with('children')
             'children' => CategoryResource::collection(
                               $this->whenLoaded('children')),
         ];

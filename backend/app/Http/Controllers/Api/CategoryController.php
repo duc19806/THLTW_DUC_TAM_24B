@@ -12,11 +12,11 @@ class CategoryController extends Controller
     // GET /api/categories
     public function index(): AnonymousResourceCollection
     {
-        $categories = Category::active()        // (1) scope của Model
-            ->whereNull('parent_id')            // (2) danh mục gốc
-            ->with(['children' => fn ($q) => $q->active()])  // (1)
-            ->orderBy('sort_order')             // (2) sắp xếp
-            ->get();                            // trả về tập Model
+        $categories = Category::active()        
+            ->whereNull('parent_id')            
+            ->with(['children' => fn ($q) => $q->active()])  
+            ->orderBy('sort_order')             
+            ->get();                           
 
         return CategoryResource::collection($categories);
     }
