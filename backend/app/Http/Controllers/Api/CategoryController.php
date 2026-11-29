@@ -16,7 +16,7 @@ class CategoryController extends Controller
             ->whereNull('parent_id')            
             ->with(['children' => fn ($q) => $q->active()])  
             ->orderBy('sort_order')             
-            ->get();                           
+            ->paginate(2);                           
 
         return CategoryResource::collection($categories);
     }
