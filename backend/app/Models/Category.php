@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+#[Fillable(['name', 'slug', 'parent_id', 'sort_order', 'status'])]
 
 class Category extends Model
 {
