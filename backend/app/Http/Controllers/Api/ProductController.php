@@ -15,6 +15,7 @@ class ProductController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $products = Product::active()
+            ->with(['category', 'brand'])
             ->orderBy('sort_order')
             ->paginate(2);
 
