@@ -4,6 +4,9 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illumunate\Support\Str;
+
 
 class StoreBrandRequeRequest extends FormRequest
 {
@@ -15,17 +18,10 @@ class StoreBrandRequeRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
-    public function rules(): array
+    protected function prepareForValidation(): void
     {
-        return [
-            'name' => ['required', 'max:150'],
-            'slug' => ['required', 'unique:brands,slug'],
-            'sort_order' => ['nullable', 'integer'],
-        ];
+        $this->merge([
+            'slug' => Str::slug($this->input('slug') ?: (string) $this->input('name')),
+        ]);
     }
 }

@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illumunate\Support\Str;
+use Illuminate\Support\Str;
 
 class StoreCategoryRequest extends FormRequest
 {
