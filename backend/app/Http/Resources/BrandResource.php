@@ -19,6 +19,7 @@ class BrandResource extends JsonResource
             'name'       => $this->name,
             'slug'       => $this->slug,
             'sort_order' => $this->sort_order,
+            'status'     => $this->status,
         ];
     }
     
