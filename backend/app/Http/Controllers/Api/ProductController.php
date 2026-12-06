@@ -16,7 +16,7 @@ class ProductController extends Controller
         $products = Product::active()
             ->with(['category', 'brand'])
             ->orderBy('sort_order')
-            ->paginate(2);
+            ->paginate(5);
 
         return ProductResource::collection($products);
     }
