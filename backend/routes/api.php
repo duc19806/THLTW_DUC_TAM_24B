@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -7,14 +12,21 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('/categories', \App\Http\Controllers\Api\CategoryController::class);
-Route::get('/categories/slug/{slug}', [\App\Http\Controllers\Api\CategoryController::class, 'slug']);
-Route::get('/categories/{id}', [\App\Http\Controllers\Api\CategoryController::class, 'show']);
+// ---- CÔNG KHAI ----
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/slug/{slug}', [CategoryController::class, 'slug']);
+Route::get('/categories/{id}', [CategoryController::class, 'show']);
 
-Route::apiResource('/brands', \App\Http\Controllers\Api\BrandController::class);
-Route::get('/brands/slug/{slug}', [\App\Http\Controllers\Api\BrandController::class, 'slug']);
-Route::get('/brands/{id}', [\App\Http\Controllers\Api\BrandController::class, 'show']);
+Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
+Route::get('/brands/{id}', [BrandController::class, 'show']);
 
-Route::apiResource('/products', \App\Http\Controllers\Api\ProductController::class);
-Route::get('/products/slug/{slug}', [\App\Http\Controllers\Api\ProductController::class, 'slug']);
-Route::get('/products/{id}', [\App\Http\Controllers\Api\ProductController::class, 'show']);
+Route::apiResource('/products', ProductController::class);
+Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+
+// ---- QUẢN TRỊ ----
+Route::prefix('admin')->group(function () {
+    Route::apiResource('categories', AdminCategoryController::class);
+    Route::apiResource('brands', AdminBrandController::class);
+});

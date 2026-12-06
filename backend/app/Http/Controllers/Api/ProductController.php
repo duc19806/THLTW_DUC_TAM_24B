@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Resources\ProductResource;
-use App\Http\Requests\StoreProductRequeRequest;
 
 
 class ProductController extends Controller
