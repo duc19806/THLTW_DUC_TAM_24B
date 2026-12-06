@@ -30,3 +30,4 @@ Route::prefix('admin')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
 });
+//
