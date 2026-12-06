@@ -14,7 +14,7 @@ class BrandController extends Controller
     {
         $brands = Brand::active()
             ->orderBy('sort_order')
-            ->paginate(2);
+            ->paginate(5);
 
         return BrandResource::collection($brands);
     }
