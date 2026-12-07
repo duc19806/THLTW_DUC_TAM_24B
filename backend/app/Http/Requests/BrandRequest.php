@@ -32,7 +32,7 @@ class BrandRequest extends FormRequest
             'slug'       => ['required', 'string', 'max:170',
                              Rule::unique('brands', 'slug')->ignore($id)],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            'status'     => ['sometimes', 'boolean'],
+            'status'     => ['sometimes', Rule::in(['active', 'hidden'])],
         ];
     }
 
@@ -40,10 +40,10 @@ class BrandRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'  => 'Vui lòng nhập tên thương hiệu.',
-            'name.max'       => 'Tên thương hiệu tối đa 150 ký tự.',
-            'slug.unique'    => 'Slug đã tồn tại, hãy đổi tên hoặc nhập slug khác.',
-            'status.boolean' => 'Trạng thái chỉ nhận 0 hoặc 1.',
+            'name.required' => 'Vui lòng nhập tên thương hiệu.',
+            'name.max'      => 'Tên thương hiệu tối đa 150 ký tự.',
+            'slug.unique'   => 'Slug đã tồn tại, hãy đổi tên hoặc nhập slug khác.',
+            'status.in'     => 'Trạng thái chỉ nhận active hoặc hidden.',
         ];
     }
 }

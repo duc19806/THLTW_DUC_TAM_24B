@@ -2,21 +2,30 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-#[Fillable(['name', 'slug', 'parent_id', 'sort_order', 'status'])]
 
 class Category extends Model
 {
+    public $timestamps = false;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'parent_id',
+        'sort_order',
+        'is_featured',
+        'status',
+    ];
     protected function casts(): array
     {
         return [
-            'parent_id'  => 'integer',
-            'sort_order' => 'integer',
-            'status'     => 'integer',
+            'parent_id'   => 'integer',
+            'sort_order'  => 'integer',
+            'is_featured' => 'integer',
+            'status'      => 'string',
         ];
     }
 
@@ -32,7 +41,7 @@ class Category extends Model
 
     public function scopeActive(Builder $query): void
     {
-        $query->where('status', 1);
+        $query->where('status', 'active');
     }
 
 }

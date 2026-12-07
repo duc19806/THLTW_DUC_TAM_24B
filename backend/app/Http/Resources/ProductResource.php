@@ -15,12 +15,20 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'slug' => $this->slug,
-            'description' => $this->description,
-            'price' => $this->price,
-            'brand' => new BrandResource($this->whenLoaded('brand')),
+            'id'              => $this->id,
+            'category_id'     => $this->category_id,
+            'brand_id'        => $this->brand_id,
+            'name'            => $this->name,
+            'slug'            => $this->slug,
+            'description'     => $this->description,
+            'specs'           => $this->specs,
+            'warranty_months' => $this->warranty_months,
+            'price'           => $this->price,
+            'status'          => $this->status,
+            'created_at'      => $this->created_at,
+            'updated_at'      => $this->updated_at,
+            'category'        => new CategoryResource($this->whenLoaded('category')),
+            'brand'           => new BrandResource($this->whenLoaded('brand')),
         ];
     }
 

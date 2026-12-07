@@ -2,27 +2,37 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'slug', 'category_id', 'brand_id', 'price', 'status'])]
-
 class Product extends Model
 {
+    protected $fillable = [
+        'name',
+        'slug',
+        'category_id',
+        'brand_id',
+        'description',
+        'specs',
+        'warranty_months',
+        'price',
+        'status',
+    ];
     protected function casts(): array
     {
         return [
-            'category_id' => 'integer',
-            'brand_id'    => 'integer',
-            'price'       => 'decimal:2',
-            'status'      => 'integer',
+            'category_id'     => 'integer',
+            'brand_id'        => 'integer',
+            'specs'           => 'array',
+            'warranty_months' => 'integer',
+            'price'           => 'decimal:2',
+            'status'          => 'string',
         ];
     }
     public function scopeActive(Builder $query): void
     {
-        $query->where('status', 1);
+        $query->where('status', 'active');
     }
     public function category()
     {

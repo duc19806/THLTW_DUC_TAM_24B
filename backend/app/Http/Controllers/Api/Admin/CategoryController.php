@@ -20,7 +20,7 @@ class CategoryController extends Controller
             ->when($request->filled('keyword'), fn ($q) =>
                 $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
             ->when($request->filled('status'), fn ($q) =>
-                $q->where('status', $request->integer('status')))
+                $q->where('status', $request->input('status')))
             ->orderBy('sort_order')
             ->orderByDesc('id');
 

@@ -2,21 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-#[Fillable(['name', 'slug', 'sort_order', 'status'])]
+
 class Brand extends Model
 {
+    public $timestamps = false;
+
+    protected $fillable = [
+        'name',
+        'slug',
+        'sort_order',
+        'status',
+    ];
     protected function casts(): array
     {
         return [
-            'status' => 'integer',
+            'status' => 'string',
         ];
     }
 
     public function scopeActive(Builder $query): void
     {
-        $query->where('status', 1);
+        $query->where('status', 'active');
     }
 }

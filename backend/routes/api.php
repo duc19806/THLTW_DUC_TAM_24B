@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
@@ -21,7 +22,7 @@ Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
 Route::get('/brands/{id}', [BrandController::class, 'show']);
 
-Route::apiResource('/products', ProductController::class);
+Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
@@ -29,5 +30,6 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::prefix('admin')->group(function () {
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
+    Route::apiResource('products', AdminProductController::class);
 });
 //
