@@ -1,36 +1,78 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Brand;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Http\Requests\BrandRequest;
 use App\Http\Resources\BrandResource;
+use App\Models\Brand;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class BrandController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    // GET /api/admin/brands?page=&per_page=&keyword=&status=&all=1
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $brands = Brand::active()
-            ->orderBy('sort_order')
-            ->paginate(2);
+        $query = Brand::query()
+            ->when($request->filled('keyword'), fn ($q) =>
+                $q->where('name', 'like', '%' . $request->input('keyword') . '%'))
+            ->when($request->filled('status'), fn ($q) =>
+                $q->where('status', $request->input('status')))
+            ->orderByDesc('id');
+
+        // ?all=1 -> trả toàn bộ (dùng cho ô chọn thương hiệu)
+        if ($request->boolean('all')) {
+            return BrandResource::collection($query->get());
+        }
+
+        // Giới hạn per_page trong khoảng 1..50
+        $perPage = max(1, min($request->integer('per_page', 10), 50));
+        $brands = $query->paginate($perPage)->withQueryString();
 
         return BrandResource::collection($brands);
     }
-    public function show($id): BrandResource
-    {
-        $brand = Brand::active()
-            ->findOrFail($id);
 
+    // GET /api/admin/brands/{brand}
+    public function show(Brand $brand): BrandResource
+    {
         return new BrandResource($brand);
     }
-     public function slug($slug): BrandResource
+
+    // POST /api/admin/brands
+    public function store(BrandRequest $request): JsonResponse
     {
-        $brand = Brand::active()
-            ->where('slug', $slug)
-            ->firstOrFail(); 
-        
-        return new BrandResource($brand);
+        $brand = Brand::create($request->validated());
+
+        return (new BrandResource($brand->refresh()))
+            ->additional(['message' => 'Thêm thương hiệu thành công.'])
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    // PUT /api/admin/brands/{brand}
+    public function update(BrandRequest $request, Brand $brand): BrandResource
+    {
+        $brand->update($request->validated());
+
+        return (new BrandResource($brand))
+            ->additional(['message' => 'Cập nhật thương hiệu thành công.']);
+    }
+
+    // DELETE /api/admin/brands/{brand}
+    public function destroy(Brand $brand): JsonResponse
+    {
+        // Không xóa thương hiệu còn sản phẩm (kiểm tra nhanh bằng Query Builder)
+        if (DB::table('products')->where('brand_id', $brand->id)->exists()) {
+            return response()->json([
+                'message' => 'Không thể xóa: thương hiệu đang chứa sản phẩm.',
+            ], 422);
+        }
+
+        $brand->delete();
+
+        return response()->json(['message' => 'Đã xóa thương hiệu.']);
     }
 }

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Brand extends Model
 {
+    public $timestamps = false;
+
     protected $fillable = [
         'name',
         'slug',
@@ -16,12 +18,12 @@ class Brand extends Model
     protected function casts(): array
     {
         return [
-            'status' => 'integer',
+            'status' => 'string',
         ];
     }
 
     public function scopeActive(Builder $query): void
     {
-        $query->where('status', 1);
+        $query->where('status', 'active');
     }
 }
