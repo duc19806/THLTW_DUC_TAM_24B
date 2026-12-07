@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-#[Fillable(['name', 'slug', 'sort_order', 'status'])]
+
 class Brand extends Model
 {
+    protected $fillable = [
+        'name',
+        'slug',
+        'sort_order',
+        'status',
+    ];
     protected function casts(): array
     {
         return [

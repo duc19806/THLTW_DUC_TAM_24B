@@ -37,7 +37,8 @@ class CategoryRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'image'       => ['nullable', 'string', 'max:255'],
             'sort_order'  => ['sometimes', 'integer', 'min:0'],
-            'status'      => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
+            'status'      => ['sometimes', Rule::in(['active', 'hidden'])],
         ];
     }
 
@@ -50,7 +51,7 @@ class CategoryRequest extends FormRequest
             'slug.unique'      => 'Slug đã tồn tại, hãy đổi tên hoặc nhập slug khác.',
             'parent_id.exists' => 'Danh mục cha không tồn tại.',
             'parent_id.not_in' => 'Không thể chọn chính danh mục này làm danh mục cha.',
-            'status.boolean'   => 'Trạng thái chỉ nhận 0 hoặc 1.',
+            'status.in'        => 'Trạng thái chỉ nhận active hoặc hidden.',
         ];
     }
 }
