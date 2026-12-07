@@ -17,6 +17,7 @@ class CategoryResource extends JsonResource
             'sort_order'  => $this->sort_order,
             'is_featured' => $this->is_featured,
             'status'      => $this->status,
+            'deleted_at'  => $this->deleted_at?->format('Y-m-d H:i:s'),
             'parent'     => new CategoryResource($this->whenLoaded('parent')),
             'children'   => CategoryResource::collection(
                               $this->whenLoaded('children')),

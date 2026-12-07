@@ -20,6 +20,7 @@ class BrandResource extends JsonResource
             'slug'       => $this->slug,
             'sort_order' => $this->sort_order,
             'status'     => $this->status,
+            'deleted_at' => $this->deleted_at?->format('Y-m-d H:i:s'),
         ];
     }
     
