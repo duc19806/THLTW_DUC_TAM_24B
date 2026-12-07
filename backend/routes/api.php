@@ -28,6 +28,10 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->group(function () {
+    Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
+    Route::get('brands/trash', [AdminBrandController::class, 'trash']);
+    Route::get('products/trash', [AdminProductController::class, 'trash']);
+
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
     Route::apiResource('products', AdminProductController::class);

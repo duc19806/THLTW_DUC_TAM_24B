@@ -60,12 +60,23 @@ class BrandController extends Controller
         return (new BrandResource($brand))
             ->additional(['message' => 'Cập nhật thương hiệu thành công.']);
     }
+//duc
+    // GET /api/admin/brands/trash
+    public function trash(Request $request): AnonymousResourceCollection
+    {
+        $perPage = $request->input('per_page', 10);
+        $brands = Brand::onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->paginate(5);
 
-    // DELETE /api/admin/brands/{brand}
+        return BrandResource::collection($brands);
+    }
+
+    // DELETE /api/admin/brands/{brand} (xóa mềm)
     public function destroy(Brand $brand): JsonResponse
     {
-        // Không xóa thương hiệu còn sản phẩm (kiểm tra nhanh bằng Query Builder)
-        if (DB::table('products')->where('brand_id', $brand->id)->exists()) {
+        // Không xóa thương hiệu còn sản phẩm chưa bị xóa mềm
+        if (DB::table('products')->where('brand_id', $brand->id)->whereNull('deleted_at')->exists()) {
             return response()->json([
                 'message' => 'Không thể xóa: thương hiệu đang chứa sản phẩm.',
             ], 422);
@@ -73,6 +84,9 @@ class BrandController extends Controller
 
         $brand->delete();
 
-        return response()->json(['message' => 'Đã xóa thương hiệu.']);
+        return response()->json([
+            'message'    => 'Đã xóa mềm thương hiệu.',
+            'deleted_at' => $brand->deleted_at?->format('Y-m-d H:i:s'),
+        ]);
     }
 }
