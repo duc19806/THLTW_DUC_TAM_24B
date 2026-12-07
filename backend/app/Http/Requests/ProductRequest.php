@@ -36,7 +36,7 @@ class ProductRequest extends FormRequest
             'description'     => ['nullable', 'string'],
             'specs'           => ['nullable', 'array'],
             'warranty_months' => ['sometimes', 'integer', 'min:0'],
-            'price'           => ['sometimes', 'numeric', 'min:0'],
+            'price'           => ['required', 'numeric', 'min:0'],
             'status'          => ['sometimes', Rule::in(['active', 'hidden'])],
         ];
     }
@@ -54,6 +54,7 @@ class ProductRequest extends FormRequest
             'slug.unique'             => 'Slug đã tồn tại, hãy đổi tên hoặc nhập slug khác.',
             'warranty_months.integer' => 'Thời gian bảo hành phải là số nguyên.',
             'warranty_months.min'     => 'Thời gian bảo hành không được nhỏ hơn 0.',
+            'price.required'          => 'Vui lòng nhập giá sản phẩm.',
             'price.numeric'           => 'Giá sản phẩm phải là số.',
             'price.min'               => 'Giá sản phẩm không được nhỏ hơn 0.',
             'status.in'               => 'Trạng thái chỉ nhận active hoặc hidden.',
