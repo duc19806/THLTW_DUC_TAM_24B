@@ -99,5 +99,17 @@ class CategoryController extends Controller
             'deleted_at' => $category->deleted_at?->format('Y-m-d H:i:s'),
         ]);
     }
+
+    // PATCH /api/admin/categories/{id}/restore (khôi phục từ thùng rác)
+    public function restore(int $id): CategoryResource
+    {
+        // onlyTrashed(): chỉ tìm danh mục đang nằm trong thùng rác (deleted_at khác NULL)
+        $category = Category::onlyTrashed()->findOrFail($id);
+
+        // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
+        $category->restore();
+
+        return (new CategoryResource($category->load('parent')))
+            ->additional(['message' => 'Khôi phục danh mục thành công.']);
+    }
 }
-//

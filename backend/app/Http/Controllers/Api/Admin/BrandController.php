@@ -89,4 +89,17 @@ class BrandController extends Controller
             'deleted_at' => $brand->deleted_at?->format('Y-m-d H:i:s'),
         ]);
     }
+
+    // PATCH /api/admin/brands/{id}/restore (khôi phục từ thùng rác)
+    public function restore(int $id): BrandResource
+    {
+        // onlyTrashed(): chỉ tìm thương hiệu đang nằm trong thùng rác (deleted_at khác NULL)
+        $brand = Brand::onlyTrashed()->findOrFail($id);
+
+        // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
+        $brand->restore();
+
+        return (new BrandResource($brand))
+            ->additional(['message' => 'Khôi phục thương hiệu thành công.']);
+    }
 }

@@ -29,8 +29,13 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->group(function () {
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
+    Route::patch('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
+
     Route::get('brands/trash', [AdminBrandController::class, 'trash']);
+    Route::patch('brands/{id}/restore', [AdminBrandController::class, 'restore']);
+
     Route::get('products/trash', [AdminProductController::class, 'trash']);
+    Route::patch('products/{id}/restore', [AdminProductController::class, 'restore']);
 
     Route::apiResource('categories', AdminCategoryController::class);
     Route::apiResource('brands', AdminBrandController::class);
