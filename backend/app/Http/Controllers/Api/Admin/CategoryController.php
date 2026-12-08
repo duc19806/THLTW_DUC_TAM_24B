@@ -63,7 +63,8 @@ class CategoryController extends Controller
         return (new CategoryResource($category->load('parent')))
             ->additional(['message' => 'Cập nhật danh mục thành công.']);
     }
-//duc
+
+    // duc
     // GET /api/admin/categories/trash
     public function trash(Request $request): AnonymousResourceCollection
     {
@@ -109,7 +110,7 @@ class CategoryController extends Controller
         // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
         $category->restore();
 
-        return (new CategoryResource($category->load('parent')))
+        return (new CategoryResource($category->fresh()->load('parent')))
             ->additional(['message' => 'Khôi phục danh mục thành công.']);
     }
 }
