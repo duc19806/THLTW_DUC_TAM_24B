@@ -29,16 +29,19 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->group(function () {
     // Danh mục
+    Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
     Route::patch('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
     Route::delete('categories/{id}/force', [AdminCategoryController::class, 'forceDestroy']);
     Route::apiResource('categories', AdminCategoryController::class);
 
     // Thương hiệu
+    Route::get('brands/trash', [AdminBrandController::class, 'trash']);
     Route::patch('brands/{id}/restore', [AdminBrandController::class, 'restore']);
     Route::delete('brands/{id}/force', [AdminBrandController::class, 'forceDestroy']);
     Route::apiResource('brands', AdminBrandController::class);
 
     // Sản phẩm
+    Route::get('products/trash', [AdminProductController::class, 'trash']);
     Route::patch('products/{id}/restore', [AdminProductController::class, 'restore']);
     Route::delete('products/{id}/force', [AdminProductController::class, 'forceDestroy']);
     Route::apiResource('products', AdminProductController::class);
