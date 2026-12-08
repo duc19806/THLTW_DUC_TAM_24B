@@ -76,3 +76,4 @@ class BrandController extends Controller
         return response()->json(['message' => 'Đã xóa thương hiệu.']);
     }
 }
+

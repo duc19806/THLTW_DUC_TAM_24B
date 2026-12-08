@@ -63,8 +63,19 @@ class CategoryController extends Controller
         return (new CategoryResource($category->load('parent')))
             ->additional(['message' => 'Cập nhật danh mục thành công.']);
     }
+//duc
+    // GET /api/admin/categories/trash
+    public function trash(Request $request): AnonymousResourceCollection
+    {
+        $categories = Category::onlyTrashed()
+            ->with('parent')
+            ->orderByDesc('deleted_at')
+            ->paginate(5);
 
-    // DELETE /api/admin/categories/{category}
+        return CategoryResource::collection($categories);
+    }
+
+    // DELETE /api/admin/categories/{category} (xóa mềm)
     public function destroy(Category $category): JsonResponse
     {
         // Không xóa danh mục còn danh mục con
@@ -74,8 +85,8 @@ class CategoryController extends Controller
             ], 422);
         }
 
-        // Không xóa danh mục còn sản phẩm (kiểm tra nhanh bằng Query Builder)
-        if (DB::table('products')->where('category_id', $category->id)->exists()) {
+        // Không xóa danh mục còn sản phẩm chưa bị xóa mềm
+        if (DB::table('products')->where('category_id', $category->id)->whereNull('deleted_at')->exists()) {
             return response()->json([
                 'message' => 'Không thể xóa: danh mục đang chứa sản phẩm.',
             ], 422);
@@ -83,7 +94,11 @@ class CategoryController extends Controller
 
         $category->delete();
 
-        return response()->json(['message' => 'Đã xóa danh mục.']);
+        return response()->json([
+            'message'    => 'Đã xóa mềm danh mục.',
+            'deleted_at' => $category->deleted_at?->format('Y-m-d H:i:s'),
+        ]);
     }
+
+
 }
-//
