@@ -18,6 +18,17 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/slug/{slug}', [CategoryController::class, 'slug']);
 Route::get('/categories/{id}', [CategoryController::class, 'show']);
 
+// ---- THÀNH VIÊN ----
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [MemberAuthController::class, 'register']);
+    Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1');
+
+    Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+        Route::post('/logout', [MemberAuthController::class, 'logout']);
+        Route::get('/me', [MemberAuthController::class, 'me']);
+    });
+});
+
 Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
 Route::get('/brands/{id}', [BrandController::class, 'show']);

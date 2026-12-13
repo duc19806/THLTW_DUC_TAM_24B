@@ -12,8 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Đăng ký tên ngắn 'user.type' cho middleware kiểm tra loại tài khoản
+        $middleware->alias([
+    'user.type' => \App\Http\Middleware\EnsureUserType::class,
+]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Mọi lỗi của route api/* (401, 403, 404, 422, 500) đều trả JSON
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
     })->create();
