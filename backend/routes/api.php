@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\MemberAuthController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -17,6 +18,17 @@ Route::get('/user', function (Request $request) {
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/slug/{slug}', [CategoryController::class, 'slug']);
 Route::get('/categories/{id}', [CategoryController::class, 'show']);
+
+// ---- THÀNH VIÊN ----
+Route::prefix('auth')->group(function () {
+    Route::post('/register', [MemberAuthController::class, 'register']);
+    Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1');
+
+    Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+        Route::post('/logout', [MemberAuthController::class, 'logout']);
+        Route::get('/me', [MemberAuthController::class, 'me']);
+    });
+});
 
 Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
@@ -28,17 +40,22 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->group(function () {
+    // Danh mục
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
     Route::patch('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
+    Route::delete('categories/{id}/force', [AdminCategoryController::class, 'forceDestroy']);
+    Route::apiResource('categories', AdminCategoryController::class);
 
+    // Thương hiệu
     Route::get('brands/trash', [AdminBrandController::class, 'trash']);
     Route::patch('brands/{id}/restore', [AdminBrandController::class, 'restore']);
+    Route::delete('brands/{id}/force', [AdminBrandController::class, 'forceDestroy']);
+    Route::apiResource('brands', AdminBrandController::class);
 
+    // Sản phẩm
     Route::get('products/trash', [AdminProductController::class, 'trash']);
     Route::patch('products/{id}/restore', [AdminProductController::class, 'restore']);
-
-    Route::apiResource('categories', AdminCategoryController::class);
-    Route::apiResource('brands', AdminBrandController::class);
+    Route::delete('products/{id}/force', [AdminProductController::class, 'forceDestroy']);
     Route::apiResource('products', AdminProductController::class);
 });
 //

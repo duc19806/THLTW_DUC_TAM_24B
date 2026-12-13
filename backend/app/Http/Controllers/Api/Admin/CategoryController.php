@@ -63,7 +63,8 @@ class CategoryController extends Controller
         return (new CategoryResource($category->load('parent')))
             ->additional(['message' => 'Cập nhật danh mục thành công.']);
     }
-//duc
+
+    // duc
     // GET /api/admin/categories/trash
     public function trash(Request $request): AnonymousResourceCollection
     {
@@ -100,16 +101,22 @@ class CategoryController extends Controller
         ]);
     }
 
-    // PATCH /api/admin/categories/{id}/restore (khôi phục từ thùng rác)
+    // PATCH /api/admin/categories/{id}/restore
     public function restore(int $id): CategoryResource
     {
-        // onlyTrashed(): chỉ tìm danh mục đang nằm trong thùng rác (deleted_at khác NULL)
         $category = Category::onlyTrashed()->findOrFail($id);
-
-        // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
         $category->restore();
 
         return (new CategoryResource($category->load('parent')))
             ->additional(['message' => 'Khôi phục danh mục thành công.']);
+    }
+
+    // DELETE /api/admin/categories/{id}/force
+    public function forceDestroy(int $id): JsonResponse
+    {
+        $category = Category::onlyTrashed()->findOrFail($id);
+        $category->forceDelete();
+
+        return response()->json(['message' => 'Đã xóa vĩnh viễn danh mục.']);
     }
 }

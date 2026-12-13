@@ -70,7 +70,6 @@ class ProductController extends Controller
     // GET /api/admin/products/trash
     public function trash(Request $request): AnonymousResourceCollection
     {
-        $perPage = $request->input('per_page', 10);
         $products = Product::onlyTrashed()
             ->with(['category', 'brand'])
             ->orderByDesc('deleted_at')
@@ -102,16 +101,22 @@ class ProductController extends Controller
         ]);
     }
 
-    // PATCH /api/admin/products/{id}/restore (khôi phục từ thùng rác)
+    // PATCH /api/admin/products/{id}/restore
     public function restore(int $id): ProductResource
     {
-        // onlyTrashed(): chỉ tìm sản phẩm đang nằm trong thùng rác (deleted_at khác NULL)
         $product = Product::onlyTrashed()->findOrFail($id);
-
-        // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
         $product->restore();
 
         return (new ProductResource($product->load(['category', 'brand'])))
             ->additional(['message' => 'Khôi phục sản phẩm thành công.']);
+    }
+
+    // DELETE /api/admin/products/{id}/force
+    public function forceDestroy(int $id): JsonResponse
+    {
+        $product = Product::onlyTrashed()->findOrFail($id);
+        $product->forceDelete();
+
+        return response()->json(['message' => 'Đã xóa vĩnh viễn sản phẩm.']);
     }
 }

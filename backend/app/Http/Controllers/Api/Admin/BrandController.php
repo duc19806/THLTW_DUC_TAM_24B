@@ -64,7 +64,6 @@ class BrandController extends Controller
     // GET /api/admin/brands/trash
     public function trash(Request $request): AnonymousResourceCollection
     {
-        $perPage = $request->input('per_page', 10);
         $brands = Brand::onlyTrashed()
             ->orderByDesc('deleted_at')
             ->paginate(5);
@@ -90,16 +89,22 @@ class BrandController extends Controller
         ]);
     }
 
-    // PATCH /api/admin/brands/{id}/restore (khôi phục từ thùng rác)
+    // PATCH /api/admin/brands/{id}/restore
     public function restore(int $id): BrandResource
     {
-        // onlyTrashed(): chỉ tìm thương hiệu đang nằm trong thùng rác (deleted_at khác NULL)
         $brand = Brand::onlyTrashed()->findOrFail($id);
-
-        // restore(): đưa deleted_at về NULL để hiện lại ở danh sách chính
         $brand->restore();
 
         return (new BrandResource($brand))
             ->additional(['message' => 'Khôi phục thương hiệu thành công.']);
+    }
+
+    // DELETE /api/admin/brands/{id}/force
+    public function forceDestroy(int $id): JsonResponse
+    {
+        $brand = Brand::onlyTrashed()->findOrFail($id);
+        $brand->forceDelete();
+
+        return response()->json(['message' => 'Đã xóa vĩnh viễn thương hiệu.']);
     }
 }
