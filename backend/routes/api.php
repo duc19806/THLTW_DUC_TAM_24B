@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\ProductController;
@@ -41,6 +42,15 @@ Route::get('/brands/{id}', [BrandController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
+
+// ---- GIỎ HÀNG (Khách: X-Cart-Session | Thành viên: Bearer token) ----
+Route::prefix('cart')->group(function () {
+    Route::get('/', [CartController::class, 'index']);
+    Route::post('/items', [CartController::class, 'store']);
+    Route::put('/items/{itemId}', [CartController::class, 'update']);
+    Route::delete('/items/{itemId}', [CartController::class, 'destroy']);
+    Route::delete('/', [CartController::class, 'clear']);
+});
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
