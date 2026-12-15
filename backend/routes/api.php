@@ -5,10 +5,10 @@ use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\MemberAuthController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -23,10 +23,14 @@ Route::get('/categories/{id}', [CategoryController::class, 'show']);
 Route::prefix('auth')->group(function () {
     Route::post('/register', [MemberAuthController::class, 'register']);
     Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/send-otp', [MemberAuthController::class, 'sendOtp'])->middleware('throttle:5,1');
+    Route::post('/verify-otp', [MemberAuthController::class, 'verifyOtp']);
+    Route::post('/reset-password', [MemberAuthController::class, 'resetPassword']);
 
     Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
         Route::post('/logout', [MemberAuthController::class, 'logout']);
         Route::get('/me', [MemberAuthController::class, 'me']);
+        Route::put('/profile', [MemberAuthController::class, 'updateProfile']);
     });
 });
 
@@ -39,7 +43,7 @@ Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
 // ---- QUẢN TRỊ ----
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
     // Danh mục
     Route::get('categories/trash', [AdminCategoryController::class, 'trash']);
     Route::patch('categories/{id}/restore', [AdminCategoryController::class, 'restore']);
@@ -58,4 +62,3 @@ Route::prefix('admin')->group(function () {
     Route::delete('products/{id}/force', [AdminProductController::class, 'forceDestroy']);
     Route::apiResource('products', AdminProductController::class);
 });
-//
