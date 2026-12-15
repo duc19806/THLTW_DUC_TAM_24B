@@ -22,6 +22,7 @@ class Product extends Model
         'price',
         'status',
     ];
+
     protected function casts(): array
     {
         return [
@@ -33,17 +34,28 @@ class Product extends Model
             'status'          => 'string',
         ];
     }
+
+    
+
+  
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    } 
+    /** Product::active() -> chỉ lấy sản phẩm đang bán */
     public function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');
     }
-    public function category()
+    /** Giá bán thực tế: có giá khuyến mãi thì lấy giá khuyến mãi */
+    public function finalPrice(): float
     {
-        return $this->belongsTo(Category::class, 'category_id');
+        return (float) ($this->sale_price ?? $this->price);
     }
-    public function brand()
-    {
-        return $this->belongsTo(Brand::class, 'brand_id');
-    }
-  
 }

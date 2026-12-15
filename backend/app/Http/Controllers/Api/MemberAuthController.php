@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\MemberResource;
+use App\Models\Cart;
 use App\Models\Member;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -54,7 +55,10 @@ class MemberAuthController extends Controller
         if ($member->status !== 1) {
             return response()->json(['message' => 'Tài khoản đã bị khóa.'], 403);
         }
-
+                // Khách đã có giỏ trước khi đăng nhập -> gộp vào giỏ thành viên
+        if ($sessionId = $request->header('X-Cart-Session')) {
+            Cart::mergeGuestCart($sessionId, $member);
+}
         // Tạo token mới cho phiên đăng nhập hiện tại
         $token = $member->createToken('member-token')->plainTextToken;
 
