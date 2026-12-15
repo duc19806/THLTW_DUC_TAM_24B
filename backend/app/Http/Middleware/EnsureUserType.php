@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Admin;
 use App\Models\Member;
 use Closure;
 use Illuminate\Http\Request;
@@ -16,16 +15,10 @@ class EnsureUserType
      */
     public function handle(Request $request, Closure $next, string $type): Response
     {
-        $classes = [
-            'admin'  => Admin::class,
-            'member' => Member::class,
-        ];
+        $user = $request->user(); // do auth:sanctum xác định từ token
 
-        $user  = $request->user();          // do auth:sanctum xác định từ token
-        $class = $classes[$type] ?? null;
-
-        // Sai loại tài khoản -> 403
-        if (! $class || ! $user instanceof $class) {
+        // Phải đăng nhập bằng tài khoản Member
+        if (! $user instanceof Member) {
             return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
         }
 
@@ -34,6 +27,15 @@ class EnsureUserType
             return response()->json(['message' => 'Tài khoản đã bị khóa.'], 403);
         }
 
-        return $next($request);             // hợp lệ -> cho đi tiếp vào controller
+        // Kiểm tra cột role trong bảng members
+        if ($type === 'admin' && $user->role !== 'admin') {
+            return response()->json(['message' => 'Chỉ quản trị viên mới có quyền thực hiện chức năng này.'], 403);
+        }
+
+        if ($type === 'member' && ! in_array($user->role, ['member', 'admin'], true)) {
+            return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
+        }
+
+        return $next($request); // hợp lệ -> cho đi tiếp vào controller
     }
 }
