@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\OrderController;
@@ -44,9 +45,7 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
-// ---- ĐẶT HÀNG & TRA CỨU ĐƠN (khách hoặc thành viên) ----
-Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
-Route::get('/orders/lookup', [OrderController::class, 'lookup'])->middleware('throttle:10,1');
+
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
