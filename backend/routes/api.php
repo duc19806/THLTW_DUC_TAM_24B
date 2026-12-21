@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CartController;
@@ -11,7 +12,6 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -21,6 +21,17 @@ Route::get('/user', function (Request $request) {
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/slug/{slug}', [CategoryController::class, 'slug']);
 Route::get('/categories/{id}', [CategoryController::class, 'show']);
+
+Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
+Route::get('/brands/{id}', [BrandController::class, 'show']);
+
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+
+// ---- TRA CỨU ĐƠN HÀNG CÔNG KHAI ----
+Route::get('/orders/lookup', [OrderController::class, 'lookup']);
 
 // ---- THÀNH VIÊN ----
 Route::prefix('auth')->group(function () {
@@ -37,15 +48,13 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-Route::get('/brands', [BrandController::class, 'index']);
-Route::get('/brands/slug/{slug}', [BrandController::class, 'slug']);
-Route::get('/brands/{id}', [BrandController::class, 'show']);
-
-Route::get('/products', [ProductController::class, 'index']);
-Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
-Route::get('/products/{id}', [ProductController::class, 'show']);
-
-
+// ---- ĐƠN HÀNG (THÀNH VIÊN ĐÃ ĐĂNG NHẬP) ----
+Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
+    Route::patch('/orders/{id}/cancel', [OrderController::class, 'cancel'])->whereNumber('id');
+});
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
