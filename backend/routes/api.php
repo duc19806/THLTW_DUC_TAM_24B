@@ -7,9 +7,11 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MemberAuthController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -43,14 +45,7 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/slug/{slug}', [ProductController::class, 'slug']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
-// ---- GIỎ HÀNG (Khách: X-Cart-Session | Thành viên: Bearer token) ----
-Route::prefix('cart')->group(function () {
-    Route::get('/', [CartController::class, 'index']);
-    Route::post('/items', [CartController::class, 'store']);
-    Route::put('/items/{itemId}', [CartController::class, 'update']);
-    Route::delete('/items/{itemId}', [CartController::class, 'destroy']);
-    Route::delete('/', [CartController::class, 'clear']);
-});
+
 
 // ---- QUẢN TRỊ ----
 Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
@@ -71,4 +66,10 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'user.type:admin'])->group(f
     Route::patch('products/{id}/restore', [AdminProductController::class, 'restore']);
     Route::delete('products/{id}/force', [AdminProductController::class, 'forceDestroy']);
     Route::apiResource('products', AdminProductController::class);
+
+    // Đơn hàng / Hóa đơn
+    Route::get('orders', [AdminOrderController::class, 'index']);
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->whereNumber('order');
+    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->whereNumber('order');
+    Route::patch('orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->whereNumber('order');
 });
