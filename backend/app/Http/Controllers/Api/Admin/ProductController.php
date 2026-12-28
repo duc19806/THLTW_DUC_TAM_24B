@@ -114,7 +114,19 @@ class ProductController extends Controller
     // DELETE /api/admin/products/{id}/force
     public function forceDestroy(int $id): JsonResponse
     {
-        $product = Product::onlyTrashed()->findOrFail($id);
+        $product = Product::withTrashed()->findOrFail($id);
+
+        $hasOrders = DB::table('order_items')
+            ->join('product_variants', 'order_items.variant_id', '=', 'product_variants.id')
+            ->where('product_variants.product_id', $product->id)
+            ->exists();
+
+        if ($hasOrders) {
+            return response()->json([
+                'message' => 'Không thể xóa: sản phẩm đã có trong đơn hàng.',
+            ], 422);
+        }
+
         $product->forceDelete();
 
         return response()->json(['message' => 'Đã xóa vĩnh viễn sản phẩm.']);
