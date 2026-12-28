@@ -8,29 +8,25 @@ import Field from "@/components/ui/Field";
 
 export const metadata = { title: "Quản lý danh mục" };
 
+// ?edit=2: form bên trái chuyển sang chế độ sửa danh mục id = 2
 export default async function AdminCategoriesPage({ searchParams }) {
   const { edit } = await searchParams;
   const editing = categories.find((c) => c.id === Number(edit));
   const countProducts = (id) => products.filter((p) => p.category_id === id).length;
+  // Danh mục cha: chỉ lấy danh mục gốc, bỏ chính danh mục đang sửa
   const parents = categories.filter((c) => !c.parent_id && c.id !== editing?.id);
 
   return (
     <div>
       <PageHeader title="Quản lý danh mục" />
       <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
-        <DemoForm
-          key={editing?.id ?? "new"}
-          className="h-fit space-y-4 rounded-lg border bg-white p-5"
-          message={editing ? "Đã cập nhật danh mục (dữ liệu tĩnh)." : "Đã thêm danh mục (dữ liệu tĩnh)."}
-        >
-          <h2 className="font-semibold">
-            {editing ? `Sửa: ${editing.name}` : "Thêm danh mục"}
-          </h2>
+        <DemoForm key={editing?.id ?? "new"} className="h-fit space-y-4 rounded-lg border bg-white p-5">
+          <h2 className="font-semibold">{editing ? `Sửa: ${editing.name}` : "Thêm danh mục"}</h2>
           <Field label="Tên danh mục">
-            <input name="name" defaultValue={editing?.name ?? ""} required className="input" />
+            <input name="name" defaultValue={editing?.name} required className="input" />
           </Field>
           <Field label="Slug">
-            <input name="slug" defaultValue={editing?.slug ?? ""} className="input" />
+            <input name="slug" defaultValue={editing?.slug} className="input" />
           </Field>
           <Field label="Danh mục cha">
             <select name="parent_id" defaultValue={editing?.parent_id ?? ""} className="input">
@@ -41,7 +37,11 @@ export default async function AdminCategoriesPage({ searchParams }) {
             </select>
           </Field>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="status" defaultChecked={editing ? editing.status === 1 : true} />
+            <input
+              type="checkbox"
+              name="status"
+              defaultChecked={editing ? editing.status === 1 || editing.status === "active" : true}
+            />{" "}
             Hiển thị
           </label>
           <div className="flex gap-2">
@@ -58,7 +58,7 @@ export default async function AdminCategoriesPage({ searchParams }) {
               <td>{c.slug}</td>
               <td>{countProducts(c.id)}</td>
               <td><StatusBadge status={c.status} /></td>
-              <td className="space-x-3 whitespace-nowrap">
+              <td className="space-x-3">
                 <Link href={`/admin/categories?edit=${c.id}`} className="text-brand">Sửa</Link>
                 <button type="button" className="text-accent">Xóa</button>
               </td>
