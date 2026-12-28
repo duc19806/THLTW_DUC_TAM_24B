@@ -1,66 +1,41 @@
 import Link from "next/link";
-import { products, getCategoryName, getBrandName } from "@/data/mock";
-import { paginate } from "@/lib/paginate";
-import { formatPrice } from "@/lib/format";
 import PageHeader from "@/components/admin/PageHeader";
 import SearchForm from "@/components/admin/SearchForm";
-import StatusBadge from "@/components/admin/StatusBadge";
-import Table from "@/components/admin/Table";
-import Pagination from "@/components/ui/Pagination";
+import ProductTable from "@/components/admin/ProductTable";
+import Alert from "@/components/ui/Alert";
 
-export const metadata = { title: "Quản lý sản phẩm" };
+export const metadata = { title: "Sản phẩm" };
+
+const MESSAGES = {
+  created: "Đã thêm sản phẩm thành công.",
+  updated: "Đã cập nhật sản phẩm thành công.",
+};
 
 export default async function AdminProductsPage({ searchParams }) {
-  const { q = "", page } = await searchParams;
-  const filtered = products.filter((p) =>
-    `${p.name} ${p.slug}`.toLowerCase().includes(q.toLowerCase())
-  );
-  const { data, meta } = paginate(filtered, page, 5);
+  const { q = "", page = "1", success } = await searchParams;
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
-        title="Quản lý sản phẩm"
+        title="Sản phẩm"
         actionHref="/admin/products/create"
         actionLabel="+ Thêm sản phẩm"
       />
-      <SearchForm action="/admin/products" defaultValue={q} placeholder="Tên hoặc slug sản phẩm..." />
 
-      <Table
-        headers={[
-          "ID",
-          "Tên sản phẩm",
-          "Danh mục",
-          "Thương hiệu",
-          "Giá",
-          "Tồn",
-          "Trạng thái",
-          "Thao tác",
-        ]}
-      >
-        {data.map((p) => (
-          <tr key={p.id}>
-            <td>{p.id}</td>
-            <td className="font-medium">{p.name}</td>
-            <td>{getCategoryName(p.category_id)}</td>
-            <td>{getBrandName(p.brand_id)}</td>
-            <td>{formatPrice(p.sale_price ?? p.price)}</td>
-            <td>{p.quantity}</td>
-            <td>
-              <StatusBadge status={p.status} />
-            </td>
-            <td className="space-x-3 whitespace-nowrap">
-              <Link href={`/admin/products/${p.id}/edit`} className="text-brand hover:underline">
-                Sửa
-              </Link>
-              <button className="text-accent hover:underline">Xóa</button>
-            </td>
-          </tr>
-        ))}
-      </Table>
+      {MESSAGES[success] && <Alert>{MESSAGES[success]}</Alert>}
 
-      <p className="mt-3 text-sm text-gray-500">Tổng: {meta.total} sản phẩm</p>
-      <Pagination meta={meta} basePath="/admin/products" query={q ? { q } : {}} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchForm
+          action="/admin/products"
+          defaultValue={q}
+          placeholder="Tên hoặc SKU..."
+        />
+        <Link href="/admin/products/trash" className="btn-outline">
+          Thùng rác
+        </Link>
+      </div>
+
+      <ProductTable key={q} q={q} page={page} />
     </div>
   );
 }
