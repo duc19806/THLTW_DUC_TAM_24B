@@ -1,12 +1,7 @@
 "use client";
-
 import { useState } from "react";
 
-export default function DemoForm({
-  children,
-  className = "",
-  message = "Đã ghi nhận (dữ liệu mẫu).",
-}) {
+export default function DemoForm({ children, className, message = "Đã ghi nhận (dữ liệu tĩnh)." }) {
   const [done, setDone] = useState(false);
 
   function handleSubmit(e) {

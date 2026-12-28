@@ -11,7 +11,6 @@ const groups = [
       { href: "/admin/products", label: "Sản phẩm" },
       { href: "/admin/categories", label: "Danh mục" },
       { href: "/admin/brands", label: "Thương hiệu" },
-      { href: "/admin/stock", label: "Kho hàng" },
     ],
   },
 ];

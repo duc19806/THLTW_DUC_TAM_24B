@@ -5,9 +5,7 @@ export default function Table({ headers, children }) {
         <thead className="bg-gray-50 text-left text-gray-600">
           <tr>
             {headers.map((h, i) => (
-              <th key={h || i} className="px-4 py-3 font-medium">
-                {h}
-              </th>
+              <th key={`${h}-${i}`} className="px-4 py-3 font-medium">{h}</th>
             ))}
           </tr>
         </thead>
